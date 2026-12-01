@@ -1,15 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { Article, publicArticle } from '../models/index.js';
-import { fetchProvider } from '../providers/live.js';
+import { createCachedProvider } from './provider-cache.js';
 import { deduplicate } from '../providers/normalize.js';
 import { demoArticles } from '../providers/demo.js';
 import { AppError } from '../middleware/errors.js';
-export function createFeedService(config, providerFetch = fetchProvider) {
+export function createFeedService(config, providerFetch = createCachedProvider(config)) {
   const snapshots = new Map();
   const current = new Map();
   const pending = new Map();
   const cooldown = new Map();
-  const ttl = 20 * 60 * 1000;
+  const ttl = (config.cacheMinutes || 60) * 60 * 1000;
   async function build(category) {
     const now = Date.now();
     for (const [key, snapshot] of snapshots) if (snapshot.expiresAt < now) snapshots.delete(key);

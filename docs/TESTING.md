@@ -7,7 +7,7 @@ Executed locally on December 1, 2026, using Node.js 24.12.0, MongoDB 8.0.15, and
 | Check                      | Actual result                              |
 | -------------------------- | ------------------------------------------ |
 | `npm test`                 | 13 tests passed, 0 failed                  |
-| `npm run test:integration` | 18 tests passed, 0 failed                  |
+| `npm run test:integration` | 20 tests passed, 0 failed                  |
 | `npm run build`            | Vite production build passed               |
 | Dependency install audit   | 0 reported vulnerabilities at installation |
 
@@ -31,9 +31,16 @@ Provider tests use injected controlled responses. They verify adapter request co
 
 ## Unverified integrations
 
-- Authenticated live GNews HTTP requests.
 - Authenticated live NewsAPI HTTP requests.
 - MongoDB Atlas deployment.
 - Public production deployment and multi-instance operation.
 
 These require credentials or deployment infrastructure that was not supplied. The implemented local demo does not imply live-data verification.
+
+## Live GNews verification
+
+After configuring an ignored backend environment file, `/api/health` reported live mode with GNews and a real MongoDB connection. `/api/articles?category=tech&limit=8` returned HTTP 200, eight articles from a ten-story GNews category snapshot, and no warnings. The response contained real provider data, not demo fixtures. Provider caching and daily budget accounting are persisted in MongoDB.
+
+Live browser checks additionally verified 40 real articles in the combined edition, Technology filtering, exactly three summary bullets, reading mode with the publisher link, bookmark/history saves, source-grounded Q&A, and six briefing recommendations with no warnings. A live desktop screenshot is saved as `live-desktop.jpg`.
+
+Quota tests verify atomic daily-cap enforcement and persistent provider-cache reuse across service recreation. A development database inspection recorded five reserved GNews requests and four cached categories; repeated UI interactions used the cache.

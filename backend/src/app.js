@@ -65,16 +65,14 @@ export function createApp(config = defaultConfig, options = {}) {
     const providers = config.demo
       ? ['synthetic-demo']
       : [config.gnewsKey && 'gnews', config.newsapiKey && 'newsapi'].filter(Boolean);
-    res
-      .status(db && providers.length ? 200 : 503)
-      .json({
-        status: db && providers.length ? 'ready' : 'degraded',
-        database: db ? 'connected' : 'unavailable',
-        mode: config.demo ? 'demo' : 'live',
-        providers,
-        providerStatus: 'Configuration only; availability is checked when fetching news.',
-        ai: 'Simulated extractive NLP; no external LLM',
-      });
+    res.status(db && providers.length ? 200 : 503).json({
+      status: db && providers.length ? 'ready' : 'degraded',
+      database: db ? 'connected' : 'unavailable',
+      mode: config.demo ? 'demo' : 'live',
+      providers,
+      providerStatus: 'Configuration only; availability is checked when fetching news.',
+      ai: 'Simulated extractive NLP; no external LLM',
+    });
   });
   app.use('/api', requireDatabase, identity(config));
   const aiLimit = rateLimit({
@@ -83,11 +81,9 @@ export function createApp(config = defaultConfig, options = {}) {
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     handler: (req, res) =>
-      res
-        .status(429)
-        .json({
-          error: { code: 'RATE_LIMITED', message: 'Too many AI requests. Please wait a minute.' },
-        }),
+      res.status(429).json({
+        error: { code: 'RATE_LIMITED', message: 'Too many AI requests. Please wait a minute.' },
+      }),
   });
   app.get('/api/articles', async (req, res) => {
     const result = await feed.list(pageSchema.parse(req.query));

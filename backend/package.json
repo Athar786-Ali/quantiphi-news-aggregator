@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch --env-file=../.env src/server.js",
-    "start": "node --env-file=../.env src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js",
+    "start": "node --env-file=.env src/server.js",
     "test": "node --test tests/unit.test.js",
-    "test:integration": "node --env-file=../.env --test tests/integration.test.js"
+    "test:integration": "node --env-file=.env --test tests/integration.test.js"
   },
   "dependencies": {
     "express": "^5.1.0",

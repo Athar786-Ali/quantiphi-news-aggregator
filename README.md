@@ -4,9 +4,9 @@
 
 Built for the Quantiphi Vibe Coding Challenge. The application keeps news aggregation, validation, summaries, question answering, and recommendation scoring on the Express server. React handles presentation and interactions.
 
-> **Current verification:** the application runs end to end with real local MongoDB and clearly labeled synthetic articles. GNews and NewsAPI integrations are implemented and tested using controlled provider responses. Live provider requests have **not** been verified because API credentials were not supplied. No external LLM is used or required.
+> **Current verification:** the application runs end to end with real local MongoDB and clearly labeled synthetic articles. GNews and NewsAPI integrations are implemented and tested using controlled provider responses. Authenticated GNews requests have been verified successfully with real headlines. NewsAPI remains fixture-tested because no NewsAPI key was supplied. No external LLM is used or required.
 
-![NewsPulse AI desktop interface](docs/desktop.jpg)
+![NewsPulse AI with live GNews headlines](docs/live-desktop.jpg)
 
 ## Quick start
 
@@ -16,7 +16,7 @@ Requires **Node.js 22+**, npm, and MongoDB 8 (local installation, Docker, or Atl
 git clone https://github.com/Athar786-Ali/quantiphi-news-aggregator.git
 cd quantiphi-news-aggregator
 npm ci
-cp .env.example .env
+cp backend/.env.example backend/.env
 ```
 
 Choose **one** MongoDB option:
@@ -28,7 +28,7 @@ npm run db:start
 # B: Docker already installed and running.
 docker compose up -d
 
-# C: Set MONGODB_URI in .env to your MongoDB Atlas connection string.
+# C: Set MONGODB_URI in backend/.env to your MongoDB Atlas connection string.
 # Grant your database user read/write access and allow your development IP.
 ```
 
@@ -40,7 +40,7 @@ npm run dev
 
 - Frontend: **http://127.0.0.1:5173**
 - Backend: **http://127.0.0.1:4000/api/health**
-- Demo mode is enabled in `.env.example`; no news key is needed for this explicit demonstration mode.
+- Demo mode is enabled in `backend/.env.example`; no news key is needed for this explicit demonstration mode.
 - Use the same hostname (`127.0.0.1`) consistently so the anonymous user cookie remains consistent.
 - Stop development servers with Ctrl+C. Stop the project-owned native database with `npm run db:stop`; for Docker, use `docker compose down`.
 
@@ -50,27 +50,27 @@ A built frontend can also be served by Express:
 npm run build
 npm start
 # Open http://127.0.0.1:4000
-# If using this mode for browser writes, set CLIENT_ORIGIN=http://127.0.0.1:4000 in .env.
+# If using this mode for browser writes, set CLIENT_ORIGIN=http://127.0.0.1:4000 in backend/.env.
 ```
 
 Do not run `npm start` alongside the development backend on the same port. For a public deployment, put Express behind HTTPS, set `NODE_ENV=production`, configure a private `COOKIE_SECRET`, and set `CLIENT_ORIGIN` to the HTTPS application origin. The supplied server binds to loopback and expects a reverse proxy for deployment.
 
 ## Requirement coverage
 
-| Requirement                            | Implementation                                                                  | Verification                                                     |
-| -------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Infinite scrolling feed                | IntersectionObserver, server pagination, stable snapshot token, in-flight guard | Browser: 8 → 16 → 24 stories; API: 32 unique stories             |
-| Thumbnail, headline, source, timestamp | Responsive editorial cards, local fallback artwork                              | Desktop and mobile browser checks                                |
-| Sticky category tabs                   | All, Technology, Finance, Global, Sports; server filtering                      | All four categories tested                                       |
-| Reading mode                           | Native dialog, body text, source notice, original link for live articles        | Open/close, Escape, history and bookmark controls tested         |
-| News aggregation                       | GNews and NewsAPI adapters, normalized article model, URL deduplication         | Adapter fixtures and failures tested; live HTTP calls unverified |
-| MongoDB persistence                    | Users, articles, bookmarks, history; signed anonymous cookie                    | Real MongoDB integration tests                                   |
-| User-specific saved data               | Server derives user ID only from signed HttpOnly cookie                         | Two independent users tested                                     |
-| Three-bullet summary                   | Extractive sentence ranking, redundancy reduction, asynchronous simulation      | All 32 synthetic articles and short/empty text tested            |
-| Extra feature 1                        | Article-specific context-grounded Q&A                                           | Suggested and unsupported questions tested                       |
-| Extra feature 2                        | Personalized news briefing                                                      | Cold start, preference weights, deduplication tested             |
-| Server business logic                  | Filtering, validation, normalization, summaries, retrieval, ranking             | Implemented in backend services/routes                           |
-| Meaningful commits                     | Milestone commits for setup, adapters, APIs, UI, tests, docs                    | Inspect `git log --oneline`                                      |
+| Requirement                            | Implementation                                                                  | Verification                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Infinite scrolling feed                | IntersectionObserver, server pagination, stable snapshot token, in-flight guard | Browser: 8 → 16 → 24 stories; API: 32 unique stories                         |
+| Thumbnail, headline, source, timestamp | Responsive editorial cards, local fallback artwork                              | Desktop and mobile browser checks                                            |
+| Sticky category tabs                   | All, Technology, Finance, Global, Sports; server filtering                      | All four categories tested                                                   |
+| Reading mode                           | Native dialog, body text, source notice, original link for live articles        | Open/close, Escape, history and bookmark controls tested                     |
+| News aggregation                       | GNews and NewsAPI adapters, normalized article model, URL deduplication         | GNews live HTTP 200 verified; both adapters and failure paths fixture-tested |
+| MongoDB persistence                    | Users, articles, bookmarks, history; signed anonymous cookie                    | Real MongoDB integration tests                                               |
+| User-specific saved data               | Server derives user ID only from signed HttpOnly cookie                         | Two independent users tested                                                 |
+| Three-bullet summary                   | Extractive sentence ranking, redundancy reduction, asynchronous simulation      | All 32 synthetic articles and short/empty text tested                        |
+| Extra feature 1                        | Article-specific context-grounded Q&A                                           | Suggested and unsupported questions tested                                   |
+| Extra feature 2                        | Personalized news briefing                                                      | Cold start, preference weights, deduplication tested                         |
+| Server business logic                  | Filtering, validation, normalization, summaries, retrieval, ranking             | Implemented in backend services/routes                                       |
+| Meaningful commits                     | Milestone commits for setup, adapters, APIs, UI, tests, docs                    | Inspect `git log --oneline`                                                  |
 
 ## Features and usage
 
@@ -85,20 +85,22 @@ The UI includes skeleton loading, empty/error/retry states, image fallback, pend
 
 ## Environment configuration
 
-Copy `.env.example` to `.env` in the repository root. Never commit `.env`.
+Copy `backend/.env.example` to `backend/.env`. Backend scripts load this ignored file directly. Never commit `backend/.env`.
 
-| Variable        | Purpose                                  | Default/example                                                                |
-| --------------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
-| `MONGODB_URI`   | Real MongoDB connection string           | `mongodb://127.0.0.1:27019/newspulse`                                          |
-| `DEMO_MODE`     | Explicitly select synthetic articles     | `true`; set `false` for live providers                                         |
-| `GNEWS_API_KEY` | GNews API key, backend only              | Empty                                                                          |
-| `NEWSAPI_KEY`   | NewsAPI API key, backend only            | Empty                                                                          |
-| `PORT`          | Express port                             | `4000`                                                                         |
-| `CLIENT_ORIGIN` | Allowed browser origin for API mutations | `http://127.0.0.1:5173`                                                        |
-| `COOKIE_SECRET` | Signed anonymous identity cookie secret  | Local-only development fallback; at least 32 characters required in production |
-| `NODE_ENV`      | Production security configuration        | `development`                                                                  |
+| Variable             | Purpose                                                  | Default/example                                                                |
+| -------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `MONGODB_URI`        | Real MongoDB connection string                           | `mongodb://127.0.0.1:27019/newspulse`                                          |
+| `DEMO_MODE`          | Explicitly select synthetic articles                     | `true`; set `false` for live providers                                         |
+| `CACHE_TTL_MINUTES`  | Provider and edition cache lifetime, at least 20 minutes | `60`                                                                           |
+| `GNEWS_DAILY_BUDGET` | Persisted UTC-day GNews request cap, at most 100         | `90`                                                                           |
+| `GNEWS_API_KEY`      | GNews API key, backend only                              | Empty                                                                          |
+| `NEWSAPI_KEY`        | NewsAPI API key, backend only                            | Empty                                                                          |
+| `PORT`               | Express port                                             | `4000`                                                                         |
+| `CLIENT_ORIGIN`      | Allowed browser origin for API mutations                 | `http://127.0.0.1:5173`                                                        |
+| `COOKIE_SECRET`      | Signed anonymous identity cookie secret                  | Local-only development fallback; at least 32 characters required in production |
+| `NODE_ENV`           | Production security configuration                        | `development`                                                                  |
 
-The Vite development proxy targets port 4000. Update `frontend/vite.config.js` if changing the backend port. Restart the backend after editing `.env`; file watching does not reload environment variables automatically.
+The Vite development proxy targets port 4000. Update `frontend/vite.config.js` if changing the backend port. Restart the backend after editing `backend/.env`; file watching does not reload environment variables automatically.
 
 ### Live news
 
@@ -115,7 +117,7 @@ flowchart LR
     UI[React reader] -->|Same-origin API via Vite proxy| API[Express routes]
     API --> V[Zod validation + signed cookie identity]
     V --> F[Feed and article service]
-    F --> C[20-minute stable snapshot cache]
+    F --> C[60-minute stable snapshot cache]
     F --> P[GNews / NewsAPI adapters]
     F --> D[Explicit synthetic demo provider]
     V --> AI[Extractive summary + grounded retrieval]
@@ -166,11 +168,11 @@ VIVA.md                     Interview explanation and questions
 2. MongoDB readiness is checked. A signed opaque cookie identifies the anonymous user.
 3. Zod validates request parameters or bodies; no caller-provided user ID is accepted for mutations.
 4. The feed service fetches configured category providers concurrently, normalizes URLs/text, creates deterministic IDs, deduplicates, sorts, and upserts durable article snapshots.
-5. A random snapshot token identifies an immutable, sorted edition for 20 minutes. Subsequent page requests pass that token, so upstream changes cannot reshuffle page boundaries. Concurrent initial requests share a single in-flight build.
+5. A random snapshot token identifies an immutable, sorted edition for 60 minutes. Subsequent page requests pass that token, so upstream changes cannot reshuffle page boundaries. Concurrent initial requests share a single in-flight build.
 6. The server slices that bounded edition into pages and returns `hasMore`, `nextPage`, and `snapshot`. React requests pages without sorting or filtering articles itself.
-7. Expired or unknown snapshots return HTTP 410 with a refresh message. Refresh reuses a still-valid edition to protect provider quotas. After 20 minutes, a fresh edition is fetched.
+7. Expired or unknown snapshots return HTTP 410 with a refresh message. Refresh reuses a still-valid edition to protect provider quotas. After 60 minutes, a fresh edition is fetched.
 
-The feed is intentionally bounded by the first provider result window for each category. It does not crawl every upstream page. This provides stable pagination and controlled quota usage. On the first live All request, up to four category requests per configured provider are needed; category tabs and briefings reuse them. A completely failed category has a 60-second retry cooldown. A partial provider outage returns available articles with an explicit warning.
+The feed is intentionally bounded by the first provider result window for each category. It does not crawl every upstream page. This provides stable pagination and controlled quota usage. On the first live All request, up to four category requests per configured provider are needed; category tabs and briefings reuse them. GNews requests are serialized at least 1.1 seconds apart. Provider responses and an atomic daily request counter are stored in MongoDB, so restarting the application does not reset them. The default 90-request UTC-day cap leaves a margin below the free plan’s 100 requests. This cap tracks this application’s requests only; requests from other tools using the same key are not visible to it. A completely failed category has a 60-second retry cooldown. A partial provider outage returns available articles with an explicit warning.
 
 ### Database schema
 
@@ -240,14 +242,14 @@ npm run format:check      # Source/document formatting
 
 Integration tests create a uniquely named `newspulse_test_*` database on `MONGODB_URI`, then remove **only that generated database**. The configured database user must be permitted to create/drop this test database. Tests never drop the normal `newspulse` application database.
 
-Actual recorded results: **13 unit tests passed; 18 integration tests passed; production build passed.** Tests cover normalization, URL safety, provider failures, all-category pagination, summaries, unsupported questions, recommendation ranking, real database writes, concurrent duplicate prevention, per-user isolation, reconnection, request validation, and rate limits. See [the verification record](docs/TESTING.md) for browser checks and explicit unverified integrations.
+Actual recorded results: **13 unit tests passed; 20 integration tests passed; production build passed.** Authenticated GNews fetching and live browser workflows also passed. Tests cover normalization, URL safety, provider failures, all-category pagination, summaries, unsupported questions, recommendation ranking, real database writes, concurrent duplicate prevention, per-user isolation, reconnection, request validation, and rate limits. See [the verification record](docs/TESTING.md) for browser checks and explicit unverified integrations.
 
 ![Mobile layout](docs/mobile.jpg)
 
 ## Security and reliability
 
 - API keys and MongoDB credentials exist only in server environment variables.
-- Git ignores `.env`, dependency folders, build output, runtime database files, and logs.
+- Git ignores `backend/.env`, dependency folders, build output, runtime database files, and logs.
 - Signed opaque HttpOnly, SameSite cookies identify users; production additionally requires Secure cookies and a strong secret.
 - Zod validates request parameters and bodies; JSON is limited to 16 KB.
 - CORS and origin checks restrict browser writes; Helmet sets security headers.
@@ -263,8 +265,8 @@ Actual recorded results: **13 unit tests passed; 18 integration tests passed; pr
 - Real MongoDB is mandatory. Database outages produce actionable 503 responses instead of silently replacing persistence with memory/localStorage.
 - Demo stories and artwork are original fictional examples. They are labeled in the banner, cards, and reading view; their timestamps are fixed demonstration metadata.
 - Full copyrighted article bodies are not scraped. Provider content can be truncated or absent; live articles link to the original publisher.
-- Live API authentication, quotas, real-world content variation, and Atlas access remain unverified without credentials. Unit tests use controlled response fixtures, not claimed live results.
-- Snapshot cache and rate-limit counters are process-local. Restarting invalidates active feed tokens; MongoDB data remains. Multi-instance deployment would need shared cache/rate limiting.
+- GNews authentication and real headline fetching have been verified. NewsAPI authentication, Atlas access, and exhaustive provider plan behavior remain unverified. Adapter unit tests use controlled responses; live GNews checks are recorded separately.
+- Edition snapshot tokens and AI rate-limit counters are process-local; upstream provider caches and daily GNews budget counters persist in MongoDB. Restarting invalidates active feed tokens; MongoDB data remains. Multi-instance deployment would need shared cache/rate limiting.
 - The finite provider window favors predictable pagination and quota control over exhaustive news archives. Global coverage varies by provider.
 - English token matching is deliberately simple. Summaries may miss nuance, and Q&A may decline paraphrased questions or return related passages rather than a complete answer.
 - Saved lists are capped at 500 entries. Article/profile retention, garbage collection, and saved-list pagination are future work.

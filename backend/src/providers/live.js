@@ -37,14 +37,24 @@ export async function fetchProvider(provider, key, category, fetcher = fetch) {
       'PROVIDER_UNAVAILABLE',
     );
   }
-  if (!response.ok)
-    throw new AppError(
-      response.status === 429 ? 429 : 503,
-      response.status === 429
-        ? `${provider} quota reached. Please retry later.`
-        : `${provider} request failed. Check provider configuration and plan.`,
-      'PROVIDER_ERROR',
-    );
+  if (!response.ok) {
+    let upstream = '';
+    try {
+      upstream = JSON.stringify(await response.json()).toLowerCase();
+    } catch {
+      /* Never return upstream bodies. */
+    }
+    const quota =
+      response.status === 429 || (response.status === 403 && upstream.includes('quota'));
+    const message = quota
+      ? `${provider} quota or request-rate limit reached. Please retry later.`
+      : response.status === 401
+        ? `${provider} rejected the API key. Check backend configuration.`
+        : response.status === 403
+          ? `${provider} denied access. Check email verification and plan permissions.`
+          : `${provider} request failed. Check provider configuration and plan.`;
+    throw new AppError(quota ? 429 : 503, message, 'PROVIDER_ERROR');
+  }
   let body;
   try {
     body = await response.json();

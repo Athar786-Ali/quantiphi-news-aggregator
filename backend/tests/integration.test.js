@@ -9,6 +9,7 @@ import { connectDatabase, Bookmark, History } from '../src/models/index.js';
 import { createFeedService } from '../src/services/feed.js';
 import { demoArticles } from '../src/providers/demo.js';
 import { AppError } from '../src/middleware/errors.js';
+import { reserveBudget, createCachedProvider } from '../src/services/provider-cache.js';
 const dbName = `newspulse_test_${randomUUID().replaceAll('-', '')}`;
 const testConfig = {
   ...config,
@@ -219,4 +220,37 @@ test('expensive endpoints enforce rate limits', async () => {
   for (let i = 0; i < 31; i++)
     status = (await userB.post(`/api/articles/${article.id}/summarize`).send({})).status;
   assert.equal(status, 429);
+});
+
+test('persistent daily budget atomically blocks requests beyond the configured limit', async () => {
+  const scope = `test-${randomUUID()}`;
+  const results = await Promise.allSettled(
+    Array.from({ length: 8 }, () => reserveBudget(scope, 2)),
+  );
+  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 2);
+  assert.ok(results.filter((r) => r.status === 'rejected').every((r) => r.reason.status === 429));
+  await assert.rejects(reserveBudget(scope, 2), (e) => e.code === 'DAILY_BUDGET_EXHAUSTED');
+  assert.equal(await reserveBudget(scope, 2, new Date('2030-01-01T00:00:00Z')), 1);
+});
+test('provider cache survives service recreation and queues free-plan requests', async () => {
+  const starts = [];
+  const key = `test-${randomUUID()}`;
+  const mock = async (provider, key, category) => {
+    starts.push(Date.now());
+    return demoArticles.filter((a) => a.category === category);
+  };
+  const first = createCachedProvider(testConfig, mock, 25);
+  const [a, b] = await Promise.all([first('gnews', key, 'tech'), first('gnews', key, 'finance')]);
+  assert.equal(a.length, 8);
+  assert.equal(b.length, 8);
+  assert.ok(starts[1] - starts[0] >= 20);
+  const recreated = createCachedProvider(
+    testConfig,
+    async () => {
+      throw new Error('Cache miss should not happen');
+    },
+    25,
+  );
+  assert.equal((await recreated('gnews', key, 'tech')).length, 8);
+  assert.equal(starts.length, 2);
 });

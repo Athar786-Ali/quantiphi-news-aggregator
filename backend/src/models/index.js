@@ -39,6 +39,27 @@ function activitySchema() {
 }
 export const Bookmark = mongoose.model('Bookmark', activitySchema());
 export const History = mongoose.model('History', activitySchema());
+export const ProviderCache = mongoose.model(
+  'ProviderCache',
+  new Schema(
+    {
+      _id: String,
+      articles: [Schema.Types.Mixed],
+      expiresAt: { type: Date, index: { expires: 0 } },
+    },
+    { versionKey: false },
+  ),
+);
+export const ProviderBudget = mongoose.model(
+  'ProviderBudget',
+  new Schema(
+    {
+      _id: String,
+      used: { type: Number, default: 0 },
+    },
+    { versionKey: false },
+  ),
+);
 export function publicArticle(doc) {
   const { _id, createdAt, updatedAt, ...rest } = doc;
   return { id: _id, ...rest };
@@ -47,7 +68,7 @@ export async function connectDatabase(uri, options = {}) {
   mongoose.set('bufferCommands', false);
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 3000, ...options });
   await Promise.all(
-    [Article, User, Bookmark, History].map(async (Model) => {
+    [Article, User, Bookmark, History, ProviderCache, ProviderBudget].map(async (Model) => {
       await Model.createCollection();
       await Model.createIndexes();
     }),

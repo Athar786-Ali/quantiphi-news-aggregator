@@ -2,7 +2,7 @@
 
 ## A 60-second explanation
 
-“NewsPulse AI is a personalized news reader built with React, Express, and MongoDB. The backend integrates GNews and NewsAPI through adapters that produce one article model. It deduplicates stories using IDs derived from canonical URLs and caches a stable edition so infinite scrolling doesn’t shift between requests. MongoDB stores article snapshots, bookmarks, and history for a signed anonymous user cookie. The three-bullet summary is deliberately simulated AI: it ranks and extracts sentences instead of calling an LLM. I added article-grounded question answering and a personalized briefing weighted by reading and bookmarking activity. I verified the complete synthetic-demo workflow against real MongoDB, including user isolation and persistence, and kept live news verification explicitly separate because API keys were unavailable.”
+“NewsPulse AI is a personalized news reader built with React, Express, and MongoDB. The backend integrates GNews and NewsAPI through adapters that produce one article model. It deduplicates stories using IDs derived from canonical URLs and caches a stable edition so infinite scrolling doesn’t shift between requests. MongoDB stores article snapshots, bookmarks, and history for a signed anonymous user cookie. The three-bullet summary is deliberately simulated AI: it ranks and extracts sentences instead of calling an LLM. I added article-grounded question answering and a personalized briefing weighted by reading and bookmarking activity. I verified the complete synthetic-demo workflow against real MongoDB, including user isolation and persistence, and separately verified authenticated GNews fetching after a key was supplied. NewsAPI remains fixture-tested.”
 
 ## Walk through the application
 
@@ -27,7 +27,7 @@
 
 **IDs and deduplication:** remove fragments and tracking parameters, retain meaningful query parameters, sort the query, normalize a trailing slash, then hash the URL with SHA-256 and take 24 hexadecimal characters. A map keyed by ID removes duplicate articles. Different publisher URLs for the same event remain separate stories; this is URL deduplication, not semantic story clustering.
 
-**Pagination:** the server returns a random snapshot UUID and page metadata. Following pages reuse the exact ordered edition for 20 minutes. The client cancels stale category requests, uses a generation counter to ignore late responses, and guards against concurrent loads. Expired snapshots require refresh. The provider fetch window is bounded, and the client eventually reaches an end state.
+**Pagination:** the server returns a random snapshot UUID and page metadata. Following pages reuse the exact ordered edition for 60 minutes. The client cancels stale category requests, uses a generation counter to ignore late responses, and guards against concurrent loads. Expired snapshots require refresh. The provider fetch window is bounded, and the client eventually reaches an end state.
 
 **MongoDB:** Users have opaque UUID keys. Articles have deterministic IDs and normalized content. Bookmark/history documents reference an article and user; compound unique indexes prevent duplicate entries. A descending timestamp index supports newest-first lists. Bookmarks preserve their original saved time, while history updates reading time. Articles remain resolvable after feed expiration.
 
@@ -38,6 +38,8 @@
 **Recommendations:** category preference = bookmarks × 3 + history × 1. Add recency decay and an unread bonus, deduplicate, rank, and show six recommendations with reasons. Cold start first includes one story per available category. The weights are interpretable design choices, not learned or experimentally optimized metrics.
 
 **Security:** environment secrets, signed HttpOnly/SameSite cookies, Secure in production, backend validation, body limits, AI rate limiting, origin checks, safe text rendering, fixed upstream URLs, HTTP(S) link validation, and generic internal errors. No arbitrary URL proxy or untrusted HTML rendering.
+
+**Quota protection:** GNews requests are serialized at least 1.1 seconds apart. MongoDB stores one-hour provider caches and atomic UTC-day counters capped at 90 requests by default. The cap survives server restarts; it cannot account for another application using the same key.
 
 **Scalability:** move feed snapshots and rate counters into Redis, schedule upstream refreshes with quota budgets, paginate saved lists, add authenticated identities and retention policies, and scale stateless API instances behind HTTPS. Database indexes already support core access patterns. The current process-local cache deliberately keeps the MVP simple.
 
@@ -59,10 +61,10 @@
 14. **What happens for a new user?** A balanced briefing across available categories until reading/saving activity provides preference signals.
 15. **What if a news provider fails?** Use remaining configured providers and show a warning. Complete failure returns an explicit error with a retry cooldown; it never silently switches to demo stories.
 16. **What if MongoDB fails?** Readiness becomes degraded and dependent APIs return 503 with configuration/startup guidance. There is no false in-memory persistence fallback.
-17. **What did you actually test?** Unit algorithms/adapters, real MongoDB APIs, concurrency and isolation, invalid input, failures, rate limits, browser feed/reader/AI workflows, persistence on reload, mobile layout, and production build. Live news calls require supplied keys.
+17. **What did you actually test?** Unit algorithms/adapters, real MongoDB APIs, concurrency and isolation, invalid input, failures, rate limits, browser feed/reader/AI workflows, persistence on reload, mobile layout, and production build. Authenticated GNews calls also returned real headlines; NewsAPI remains unverified without a key.
 18. **How would you integrate a real LLM?** Replace the intelligence service behind the existing endpoints. Send bounded source text, require structured JSON, validate exactly three bullets, enforce grounding, timeouts and quotas, and disclose the actual model/provider.
 19. **How would you deploy it?** Build React, serve it through Express behind an HTTPS reverse proxy, use authenticated Atlas or private MongoDB, configure a strong cookie secret and correct origin, then add shared cache/rate limiting for multiple instances.
-20. **What would you improve next?** Live-provider verification, authenticated recovery, saved-list pagination, shared snapshots, quota-aware refresh, richer semantic retrieval, accessibility audits, and production monitoring.
+20. **What would you improve next?** Additional-provider verification, authenticated recovery, saved-list pagination, shared snapshots, quota-aware refresh, richer semantic retrieval, accessibility audits, and production monitoring.
 
 ## Honest limitations to mention
 

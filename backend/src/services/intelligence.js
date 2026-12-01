@@ -148,14 +148,12 @@ export function buildBriefing(articles, bookmarks, history, now = Date.now()) {
       : 'A fresh start. A wider perspective.',
     preferredCategories: preferred,
     recommendations,
-    highlights: recommendations
-      .slice(0, 3)
-      .map((a) => ({
-        id: a.id,
-        category: a.category,
-        title: a.title,
-        text: summarize(a).bullets[0],
-      })),
+    highlights: recommendations.slice(0, 3).map((a) => ({
+      id: a.id,
+      category: a.category,
+      title: a.title,
+      text: summarize(a).bullets[0],
+    })),
     method:
       'Simulated personalized briefing · bookmarks × 3, reading × 1, plus recency and unread signals',
   };
