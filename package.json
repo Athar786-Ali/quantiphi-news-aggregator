@@ -1,13 +1,28 @@
 {
-  "name": "newspulse-ai", "version": "1.0.0", "private": true,
-  "workspaces": ["backend", "frontend"],
+  "name": "newspulse-ai",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
   "scripts": {
     "dev": "concurrently -k -n API,WEB \"npm run dev -w backend\" \"npm run dev -w frontend\"",
-    "start": "npm start -w backend", "build": "npm run build -w frontend",
-    "test": "npm test -w backend", "test:integration": "npm run test:integration -w backend",
-    "db:start": "node scripts/mongo.mjs start", "db:stop": "node scripts/mongo.mjs stop",
-    "check": "npm test && npm run build"
+    "start": "npm start -w backend",
+    "build": "npm run build -w frontend",
+    "test": "npm test -w backend",
+    "test:integration": "npm run test:integration -w backend",
+    "db:start": "node scripts/mongo.mjs start",
+    "db:stop": "node scripts/mongo.mjs stop",
+    "check": "npm test && npm run build",
+    "format": "prettier --write frontend/src backend/src backend/tests scripts *.json *.yml *.md",
+    "format:check": "prettier --check frontend/src backend/src backend/tests scripts *.json *.yml *.md"
   },
-  "devDependencies": {"concurrently": "^9.2.1"},
-  "engines": {"node": ">=22"}
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "prettier": "^3.10.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
 }

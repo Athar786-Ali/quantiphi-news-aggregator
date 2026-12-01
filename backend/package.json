@@ -1,1 +1,24 @@
-{"name":"newspulse-backend","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"node --watch --env-file=../.env src/server.js","start":"node --env-file=../.env src/server.js","test":"node --test tests/unit.test.js","test:integration":"node --env-file=../.env --test tests/integration.test.js"},"dependencies":{"express":"^5.1.0","mongoose":"^8.19.0","zod":"^4.1.0","cookie-parser":"^1.4.7","helmet":"^8.1.0","cors":"^2.8.5","express-rate-limit":"^8.2.0"},"devDependencies":{"supertest":"^7.1.4"}}
+{
+  "name": "newspulse-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file=../.env src/server.js",
+    "start": "node --env-file=../.env src/server.js",
+    "test": "node --test tests/unit.test.js",
+    "test:integration": "node --env-file=../.env --test tests/integration.test.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongoose": "^8.19.0",
+    "zod": "^4.1.0",
+    "cookie-parser": "^1.4.7",
+    "helmet": "^8.1.0",
+    "cors": "^2.8.5",
+    "express-rate-limit": "^8.2.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.4"
+  }
+}

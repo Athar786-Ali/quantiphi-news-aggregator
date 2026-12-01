@@ -8,4 +8,5 @@ export const config = {
   production: process.env.NODE_ENV === 'production',
   cookieSecret: process.env.COOKIE_SECRET || 'local-development-only-change-before-deployment',
 };
-if (config.production && (!process.env.COOKIE_SECRET || process.env.COOKIE_SECRET.length < 32)) throw new Error('Set COOKIE_SECRET to at least 32 characters in production.');
+if (config.production && (!process.env.COOKIE_SECRET || process.env.COOKIE_SECRET.length < 32))
+  throw new Error('Set COOKIE_SECRET to at least 32 characters in production.');
