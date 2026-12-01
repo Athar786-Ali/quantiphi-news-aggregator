@@ -26,7 +26,7 @@ export async function reserveBudget(scope, limit, now = new Date()) {
     );
   return entry.used;
 }
-export function createCachedProvider(config, fetcher = fetchProvider, spacingMs = 1100) {
+export function createCachedProvider(config, fetcher = fetchProvider, spacingMs = 1250) {
   return async (provider, key, category) => {
     // Fingerprint scopes caches without persisting the actual API key.
     const scope = `${provider}:${createHash('sha256').update(key).digest('hex').slice(0, 16)}`;
@@ -41,9 +41,13 @@ export function createCachedProvider(config, fetcher = fetchProvider, spacingMs 
       if (provider === 'gnews') {
         await delay(Math.max(0, (lastStarted.get(scope) || 0) + spacingMs - Date.now()));
         await reserveBudget(scope, config.gnewsDailyBudget || 90);
-        lastStarted.set(scope, Date.now());
       }
-      const articles = await fetcher(provider, key, category);
+      let articles;
+      try {
+        articles = await fetcher(provider, key, category);
+      } finally {
+        if (provider === 'gnews') lastStarted.set(scope, Date.now());
+      }
       await ProviderCache.updateOne(
         { _id: cacheId },
         {

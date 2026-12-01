@@ -66,7 +66,7 @@ export function publicArticle(doc) {
 }
 export async function connectDatabase(uri, options = {}) {
   mongoose.set('bufferCommands', false);
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 3000, ...options });
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000, ...options });
   await Promise.all(
     [Article, User, Bookmark, History, ProviderCache, ProviderBudget].map(async (Model) => {
       await Model.createCollection();

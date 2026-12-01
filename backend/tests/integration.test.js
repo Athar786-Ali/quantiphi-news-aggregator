@@ -10,7 +10,7 @@ import { createFeedService } from '../src/services/feed.js';
 import { demoArticles } from '../src/providers/demo.js';
 import { AppError } from '../src/middleware/errors.js';
 import { reserveBudget, createCachedProvider } from '../src/services/provider-cache.js';
-const dbName = `newspulse_test_${randomUUID().replaceAll('-', '')}`;
+const dbName = `newspulse_test_${randomUUID().slice(0, 8)}`;
 const testConfig = {
   ...config,
   demo: true,
