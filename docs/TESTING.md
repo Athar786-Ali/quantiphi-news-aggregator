@@ -32,16 +32,18 @@ Provider tests use injected controlled responses. They verify adapter request co
 ## Unverified integrations
 
 - Authenticated live NewsAPI HTTP requests.
-- MongoDB Atlas deployment.
 - Public production deployment and multi-instance operation.
 
-These require credentials or deployment infrastructure that was not supplied. The implemented local demo does not imply live-data verification.
+These require credentials or deployment infrastructure that was not supplied.
 
-## Live GNews verification
+## Live MongoDB Atlas and GNews verification
 
-After configuring an ignored backend environment file, `/api/health` reported live mode with GNews and a real MongoDB connection. `/api/articles?category=tech&limit=8` returned HTTP 200, eight articles from a ten-story GNews category snapshot, and no warnings. The response contained real provider data, not demo fixtures. Provider caching and daily budget accounting are persisted in MongoDB.
+With `MONGODB_URI` configured for MongoDB Atlas (`newspulse` database) and `DEMO_MODE=false` with `GNEWS_API_KEY`:
 
-Live browser checks additionally verified 40 real articles in the combined edition, Technology filtering, exactly three summary bullets, reading mode with the publisher link, bookmark/history saves, source-grounded Q&A, and six briefing recommendations with no warnings. A live desktop screenshot is saved as `live-desktop.jpg`.
+- All **13 unit tests** and **20 integration tests** passed directly against MongoDB Atlas (using an isolated `newspulse_test_*` database under Atlas's 38-byte name limit, dropped after completion).
+- `/api/health` reported `status: "ready"`, `database: "connected"`, `mode: "live"`, and `providers: ["gnews"]`.
+- Live API checks verified GNews fetching across `tech`, `finance`, `global`, and `sports`, pagination without overlap, three-bullet summarization, grounded Q&A (plus refusal of unsupported questions), persistent Atlas bookmarks and reading history, and personalized briefing recommendations.
+- Earlier live browser checks (1440 × 1000 and 390 × 844) also verified 40 real articles, category filtering, summary expansion, reading mode with publisher link, bookmark/history saves across reloads, Q&A, and six briefing recommendations. A live desktop screenshot is saved as `live-desktop.jpg`.
 
 Quota tests verify atomic daily-cap enforcement and persistent provider-cache reuse across service recreation. A development database inspection recorded five reserved GNews requests and four cached categories; repeated UI interactions used the cache.
 

@@ -4,7 +4,7 @@
 
 Built for the Quantiphi Vibe Coding Challenge. The application keeps news aggregation, validation, summaries, question answering, and recommendation scoring on the Express server. React handles presentation and interactions.
 
-> **Current verification:** the application runs end to end with real local MongoDB and clearly labeled synthetic articles. GNews and NewsAPI integrations are implemented and tested using controlled provider responses. Authenticated GNews requests have been verified successfully with real headlines. NewsAPI remains fixture-tested because no NewsAPI key was supplied. No external LLM is used or required.
+> **Current verification:** the application runs end to end with **MongoDB Atlas** (and local MongoDB) plus **live GNews** headlines. GNews and NewsAPI integrations are implemented and tested using controlled provider responses; authenticated GNews requests have been verified successfully with real headlines across Technology, Finance, Global, and Sports. NewsAPI remains fixture-tested because no NewsAPI key was supplied. No external LLM is used or required.
 
 ![NewsPulse AI with live GNews headlines](docs/live-desktop.jpg)
 
@@ -265,7 +265,7 @@ Actual recorded results: **13 unit tests passed; 20 integration tests passed; pr
 - Real MongoDB is mandatory. Database outages produce actionable 503 responses instead of silently replacing persistence with memory/localStorage.
 - Demo stories and artwork are original fictional examples. They are labeled in the banner, cards, and reading view; their timestamps are fixed demonstration metadata.
 - Full copyrighted article bodies are not scraped. Provider content can be truncated or absent; live articles link to the original publisher.
-- GNews authentication and real headline fetching have been verified. NewsAPI authentication, Atlas access, and exhaustive provider plan behavior remain unverified. Adapter unit tests use controlled responses; live GNews checks are recorded separately.
+- GNews authentication, real headline fetching, and MongoDB Atlas persistence/integration tests have been verified. NewsAPI authentication and exhaustive provider plan behavior remain unverified. Adapter unit tests use controlled responses; live GNews checks are recorded separately.
 - Edition snapshot tokens and AI rate-limit counters are process-local; upstream provider caches and daily GNews budget counters persist in MongoDB. Restarting invalidates active feed tokens; MongoDB data remains. Multi-instance deployment would need shared cache/rate limiting.
 - The finite provider window favors predictable pagination and quota control over exhaustive news archives. Global coverage varies by provider.
 - English token matching is deliberately simple. Summaries may miss nuance, and Q&A may decline paraphrased questions or return related passages rather than a complete answer.
