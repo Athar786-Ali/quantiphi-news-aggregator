@@ -1,0 +1,8 @@
+services:
+  mongodb:
+    image: mongo:8
+    ports:
+      - "127.0.0.1:27019:27017"
+    volumes:
+      - ./.local/mongo-docker:/data/db
+    restart: unless-stopped

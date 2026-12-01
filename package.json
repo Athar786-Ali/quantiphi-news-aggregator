@@ -1,0 +1,13 @@
+{
+  "name": "newspulse-ai", "version": "1.0.0", "private": true,
+  "workspaces": ["backend", "frontend"],
+  "scripts": {
+    "dev": "concurrently -k -n API,WEB \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "start": "npm start -w backend", "build": "npm run build -w frontend",
+    "test": "npm test -w backend", "test:integration": "npm run test:integration -w backend",
+    "db:start": "node scripts/mongo.mjs start", "db:stop": "node scripts/mongo.mjs stop",
+    "check": "npm test && npm run build"
+  },
+  "devDependencies": {"concurrently": "^9.2.1"},
+  "engines": {"node": ">=22"}
+}
