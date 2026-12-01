@@ -7,3 +7,5 @@ frontend/dist/
 coverage/
 .DS_Store
 *.log
+
+cookies.txt
