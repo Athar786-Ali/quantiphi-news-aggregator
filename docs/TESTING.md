@@ -44,3 +44,16 @@ After configuring an ignored backend environment file, `/api/health` reported li
 Live browser checks additionally verified 40 real articles in the combined edition, Technology filtering, exactly three summary bullets, reading mode with the publisher link, bookmark/history saves, source-grounded Q&A, and six briefing recommendations with no warnings. A live desktop screenshot is saved as `live-desktop.jpg`.
 
 Quota tests verify atomic daily-cap enforcement and persistent provider-cache reuse across service recreation. A development database inspection recorded five reserved GNews requests and four cached categories; repeated UI interactions used the cache.
+
+## Fresh-clone reproducibility
+
+Created an independent local clone under the ignored `.local/repro` directory, installed from the lockfile with `npm ci`, and copied only the secret-free `backend/.env.example` into its environment file. Results:
+
+- 13/13 unit tests and 20/20 real-MongoDB integration tests passed.
+- Production frontend build and Prettier formatting check passed.
+- Started the built application with `npm start` on an alternate test port.
+- HTML and the compiled JavaScript asset returned HTTP 200.
+- Health reported a real MongoDB connection; the explicit demo feed returned eight articles.
+- Stopped the temporary reproduction server after verification.
+
+The main development application was separately verified in live GNews mode. Secrets were checked against tracked source, frontend build output, and Git history; the configured GNews key was absent from all three.
